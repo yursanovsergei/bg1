@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hobby. 3 класс — интерактивный урок</title>
+<style>
+  :root{
+    --s:1;
+    --navy:#0b1d33; --navy2:#122c4f;
+    --card:#f7f1df; --ink:#172033; --muted:#5b6475;
+    --gold:#f2b84b; --green:#2e9e6b; --red:#c94b4b; --blue:#2f6fd6;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#071426;font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;color:var(--ink)}
+  #viewport{position:fixed;inset:0;overflow:hidden}
+  #stage{
+    position:absolute;left:50%;top:50%;width:1280px;height:720px;
+    transform:translate(-50%,-50%) scale(var(--s));transform-origin:center;
+    background:linear-gradient(160deg,#dff1ff 0%,#f7fbff 45%,#fff7df 100%);
+    border-radius:20px;overflow:hidden;display:flex;flex-direction:column;
+    box-shadow:0 30px 80px rgba(0,0,0,.45);
+  }
+  header{height:64px;flex:0 0 64px;display:flex;align-items:center;gap:10px;padding:0 14px;
+    background:linear-gradient(90deg,var(--navy),var(--navy2));color:#fff;border-bottom:3px solid var(--gold)}
+  header .logo{font-size:26px;line-height:1}
+  header h1{font-size:19px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px}
+  header .spacer{flex:1}
+  .badge{background:#ffffff22;border:1px solid #ffffff55;padding:5px 10px;border-radius:999px;font-size:13px;white-space:nowrap}
+  button{font:inherit;border:0;border-radius:12px;padding:10px 16px;min-height:44px;
+    background:var(--blue);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #1d4fa3;
+    transition:transform .08s}
+  button:hover{filter:brightness(1.06)}
+  button:active{transform:translateY(2px);box-shadow:0 1px 0 #1d4fa3}
+  button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+  button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
+  button.small{min-height:34px;padding:6px 10px;border-radius:8px;font-size:12px;box-shadow:none}
+  button.secondary{background:#e8eef7;color:var(--ink);box-shadow:0 3px 0 #b9c7da}
+  button.gold{background:var(--gold);color:#2b210b;box-shadow:0 3px 0 #b98219}
+  button.green{background:var(--green);box-shadow:0 3px 0 #1d6e4a}
+  button.red{background:var(--red);box-shadow:0 3px 0 #8f3030}
+  button.ghost{background:transparent;color:#fff;box-shadow:none;border:1px solid #ffffff55}
+  main{flex:1;min-height:0;overflow:hidden;padding:12px 18px;display:flex;flex-direction:column}
+  footer{height:66px;flex:0 0 66px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 14px;background:#ffffffcc;border-top:2px solid #d8e2f0}
+  .screen-body{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:8px}
+  h2{font-size:26px;margin:0;line-height:1.1}
+  h3{font-size:17px;margin:0 0 4px}
+  p{margin:0;font-size:16px;line-height:1.35}
+  .muted{color:var(--muted)}
+  .pre-line{white-space:pre-line}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .grid{display:grid;gap:8px}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .word-card{background:var(--card);border:3px solid #e4d3a8;border-radius:16px;padding:10px;
+    display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 4px 0 #d6c38f;
+    min-height:130px;justify-content:center}
+  .word-card .emoji{font-size:40px}
+  .word-card .word{font-size:20px;font-weight:800}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid #c9d8ea;
+    border-radius:999px;padding:6px 12px;font-size:15px;line-height:1.2}
+  .option{background:#fff;border:3px solid #c9d8ea;border-radius:12px;padding:10px 14px;
+    font-size:16px;font-weight:700;cursor:pointer;min-height:46px;text-align:left}
+  .option.selected{border-color:var(--blue);background:#e7f0ff;box-shadow:0 0 0 3px #9cc0ff inset}
+  .feedback{font-size:15px;font-weight:700;min-height:22px}
+  .feedback.ok{color:var(--green)}
+  .feedback.bad{color:var(--red)}
+  .transcript{background:#fff8e6;border:2px dashed #d9b45b;border-radius:10px;padding:8px;
+    font-size:14px;line-height:1.35;max-height:110px;overflow:auto;white-space:pre-wrap}
+  .line-item{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #d5e1ef;
+    border-radius:10px;padding:7px 10px;font-size:16px}
+  .line-item .text{flex:1}
+  .sort-wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-height:0}
+  .column{background:#ffffffb8;border:3px dashed #9fb5cf;border-radius:12px;padding:6px;
+    display:flex;flex-direction:column;gap:6px;min-height:130px;overflow:auto}
+  .column h3{text-align:center;margin:0;color:var(--navy2);font-size:15px}
+  .sort-card{background:var(--card);border:2px solid #d8c38c;border-radius:8px;padding:6px 8px;
+    font-size:13px;font-weight:700;cursor:pointer;text-align:left}
+  .sort-card.selected{outline:4px solid var(--gold)}
+  .bank{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+  .fill-item{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid #d5e1ef;
+    border-radius:10px;padding:6px 8px;font-size:15px}
+  .fill-item input{font:inherit;border:2px solid #9fb5cf;border-radius:8px;padding:4px 8px;
+    width:90px;min-height:32px}
+  .step-note{font-size:12px;color:var(--muted)}
+  .hidden{display:none!important}
+  .modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;
+    z-index:50;padding:20px}
+  .modal.hidden{display:none}
+  .modal-box{background:#111c2e;color:#e7eef8;border-radius:14px;padding:14px;max-width:92vw;max-height:92vh;
+    display:flex;flex-direction:column;gap:10px;overflow:auto;min-width:420px}
+  .modal-box video,.modal-box img{max-width:80vw;max-height:60vh;border-radius:8px;background:#000}
+  .tabs{display:flex;gap:4px;margin:0 0 6px;flex-shrink:0}
+  .tab{padding:7px 14px;min-height:36px;background:#dbe6f5;color:var(--navy2);border-radius:8px 8px 0 0;
+    font-weight:700;cursor:pointer;border:0;font:inherit;font-size:13px}
+  .tab.active{background:#fff;color:var(--ink);box-shadow:0 -2px 0 var(--gold) inset}
+  .tab-panel{flex:1;min-height:0;overflow:hidden;background:#fff;border-radius:0 10px 10px 10px;
+    border:2px solid #d5e1ef;padding:10px;display:flex;flex-direction:column;gap:6px}
+  .tab-panel.hidden{display:none}
+  .field{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--navy2)}
+  .field input,.field select,.field textarea{font:inherit;font-weight:400;border:2px solid #9fb5cf;
+    border-radius:8px;padding:5px 8px;background:#fff;min-height:32px;font-size:13px;color:var(--ink)}
+  .field textarea{resize:none;height:60px;overflow:auto;font-family:inherit}
+  .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+  .field-grid .wide{grid-column:1/-1}
+  .media-bar{display:flex;align-items:center;gap:8px;background:#fff;border:2px dashed #9fb5cf;
+    border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700}
+  .media-bar.warn{border-color:#b98219;background:#fff8e6;color:#7a4d00}
+  .media-bar.ok{border-color:var(--green);background:#e8f7ee;color:#1d6e4a}
+  .media-item{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #d5e1ef;
+    border-radius:8px;padding:6px 8px;font-size:12px}
+  .media-item img{max-height:36px;border-radius:4px}
+  .media-item .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+  .media-grid{display:flex;flex-direction:column;gap:6px;overflow:auto;max-height:200px}
+  .lesson-media{display:flex;flex-direction:column;gap:6px;padding:6px;background:#f3f8ff;
+    border-radius:10px;max-height:200px;overflow:auto}
+  .lesson-media audio{width:100%}
+  .lesson-media video{max-height:160px;border-radius:6px;background:#000}
+  .media-note{font-size:11px;color:var(--muted);font-style:italic}
+  .file-inp{display:none}
+  .warn-total{background:#fff3cd;border:2px solid #b98219;color:#7a4d00;border-radius:8px;
+    padding:6px 10px;font-size:12px;font-weight:700}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+  <header>
+    <div class="logo" aria-hidden="true">🏴‍☠️</div>
+    <h1 id="appTitle">Hobby. 3 класс</h1>
+    <div class="spacer"></div>
+    <div class="badge" id="stepBadge">Шаг 1 / 13</div>
+    <div class="badge" id="modeBadge">Занятие</div>
+    <button class="ghost small" id="mediaBtn" type="button">📎 Медиа (0)</button>
+    <button class="ghost small" id="modeBtn" type="button">Подготовка</button>
+  </header>
+  <main id="screen" aria-live="polite"></main>
+  <footer>
+    <button class="secondary" id="backBtn" type="button">← Назад</button>
+    <div class="step-note" id="footerNote">Один шаг — один экран</div>
+    <button class="gold" id="nextBtn" type="button">Далее →</button>
+  </footer>
+</div></div>
+
+<div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-label="Просмотр">
+  <div class="modal-box">
+    <div id="modalContent"></div>
+    <button class="red" id="modalClose" type="button">Закрыть</button>
+  </div>
+</div>
+
+<script type="application/json" id="__LESSON_DATA__"></script>
+<script>
+(() => {
+  "use strict";
+
+  const TEMPLATE_HTML = '<!doctype html>\n' + document.documentElement.outerHTML;
+  const MAX_FILE = 25 * 1024 * 1024;
+  const DRAFT_KEY = "hobbyLessonDraft_v3";
+
+  const DEFAULT_LESSON = {
+    version: "1.0",
+    meta: {
+      title: "Hobby. 3 класс",
+      class: "3",
+      goal: "Знакомство с новой лексикой по теме «Хобби»"
+    },
+    steps: [
+      {id:"s1",type:"title",title:"Hobby. 3 класс",text:"Pirate Jack, Dan and Lily are our guests. Let's speak about hobbies.",media:[],check:"none"},
+      {id:"s2",type:"warmup",title:"Разминка",text:"How are you?\nWhat day is it today?\nWhat season is it now?\nWhat’s the weather like today?",media:[],check:"teacher"},
+      {id:"s3",type:"vocab",title:"New words 1/2",text:"tennis, swimming, singing",words:["tennis","swimming","singing"],media:[],check:"none"},
+      {id:"s4",type:"vocab",title:"New words 2/2",text:"football, basketball, clothes",words:["football","basketball","clothes"],media:[],check:"none"},
+      {id:"s5",type:"listen",title:"Аудирование",text:"Listen and choose what Pirate Jack likes.",options:["singing","swimming","football","basketball","tennis","volleyball","clothes"],keys:[],check:"teacher",transcript:"Аудиотекст не загружен. Добавьте текст в режиме «Подготовка».",media:[]},
+      {id:"s6",type:"reading",title:"Чтение 1/2",lines:["Good morning.","Do you like singing?","Look at this!","You can sing for King Tab."],media:[],check:"none"},
+      {id:"s7",type:"reading",title:"Чтение 2/2",lines:["You can buy new clothes.","What are your hobbies?","Look at my clothes! They are old.","Royal competitions on Saturday.","I like football and volleyball.","Dan likes basketball."],media:[],check:"none"},
+      {id:"s8",type:"choice",title:"Грамматика",text:"Почему в предложениях разное окончание?",question:"I like football. / Dan likes basketball.",options:["I → like; Dan/He → likes","I → likes; Dan/He → like"],keys:["I → like; Dan/He → likes"],media:[],check:"auto"},
+      {id:"s9",type:"fill",title:"Like or likes?",text:"Вставьте like или likes.",items:[{s:"I ___ tennis.",k:"like"},{s:"Dan ___ basketball.",k:"likes"},{s:"We ___ football.",k:"like"},{s:"He ___ swimming.",k:"likes"}],media:[],check:"auto"},
+      {id:"s10",type:"sort",title:"Сортировка",text:"Разложите карточки по колонкам. Можно кликать: карточка → колонка.",cards:[{t:"I like football and volleyball.",c:"I"},{t:"Dan likes basketball.",c:"He/Dan"},{t:"I like swimming.",c:"I"},{t:"He likes tennis.",c:"He/Dan"}],cols:["I","He/Dan"],media:[],check:"auto"},
+      {id:"s11",type:"dialogue",title:"Диалог в парах",text:"What are your hobbies? — I like...\nDo you like...? — Yes, I do. / No, I don’t.",media:[],check:"teacher"},
+      {id:"s12",type:"cluster",title:"Письмо Pirate Jack",text:"I like... Добавьте три идеи в кластер.",media:[],check:"teacher"},
+      {id:"s13",type:"reflection",title:"Итоги",text:"What have you learned?\nWhat was the most interesting task?\nWhat was the most difficult one?",homework:"PB p. 40 words for dictation; WB p. 24; GPB p. 10; PB p. 43 ex. 1–2.",media:[],check:"teacher"}
+    ]
+  };
+
+  let lesson = null;
+  let idx = 0;
+  let mode = "lesson";
+  const uiState = new Map();
+
+  const $ = (s, r=document) => r.querySelector(s);
+  const screenEl = $("#screen");
+  const backBtn = $("#backBtn");
+  const nextBtn = $("#nextBtn");
+  const modeBtn = $("#modeBtn");
+  const mediaBtn = $("#mediaBtn");
+  const stepBadge = $("#stepBadge");
+  const modeBadge = $("#modeBadge");
+  const footerNote = $("#footerNote");
+  const modal = $("#modal");
+  const modalContent = $("#modalContent");
+  const modalClose = $("#modalClose");
+
+  function fit(){
+    const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    document.documentElement.style.setProperty("--s", String(s));
+  }
+  window.addEventListener("resize", fit);
+  fit();
+
+  function validLesson(o){
+    return o && Array.isArray(o.steps) && o.steps.length > 0;
+  }
+
+  function initLesson(){
+    // 1. Embedded JSON — highest priority
+    try {
+      const scriptEl = document.getElementById("__LESSON_DATA__");
+      const raw = (scriptEl && scriptEl.textContent || "").trim();
+      if(raw){
+        const obj = JSON.parse(raw);
+        if(validLesson(obj)){ lesson = obj; normalizeMedia(lesson); return; }
+      }
+    } catch(e){ console.warn("Embedded JSON invalid", e); }
+
+    // 2. localStorage draft — metadata only, no src
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if(raw){
+        const obj = JSON.parse(raw);
+        if(validLesson(obj)){ lesson = obj; normalizeMedia(lesson); return; }
+      }
+    } catch(e){}
+
+    // 3. Defaults
+    lesson = JSON.parse(JSON.stringify(DEFAULT_LESSON));
+    normalizeMedia(lesson);
+  }
+
+  function normalizeMedia(o){
+    if(!o.steps) return;
+    o.steps.forEach(s => {
+      if(!Array.isArray(s.media)) s.media = [];
+      s.media.forEach(m => {
+        if(!m.id) m.id = "m" + Math.random().toString(36).slice(2, 9);
+        if(typeof m.src !== "string") m.src = m.src || null;
+      });
+    });
+  }
+
+  function saveDraft(){
+    try {
+      const light = JSON.parse(JSON.stringify(lesson));
+      light.steps.forEach(s => {
+        if(Array.isArray(s.media)){
+          s.media = s.media.map(m => ({id:m.id, name:m.name, type:m.type, alt:m.alt, src:null}));
+        }
+      });
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(light));
+    } catch(e){
+      console.warn("Draft not saved", e);
+    }
+  }
+
+  function getUi(step){
+    if(!uiState.has(step.id)){
+      uiState.set(step.id, {selected:new Set(), selCard:null, assigned:{}, vals:{}, showTranscript:false, feedback:""});
+    }
+    return uiState.get(step.id);
+  }
+
+  function h(tag, cls, text){
+    const el = document.createElement(tag);
+    if(cls) el.className = cls;
+    if(text !== undefined && text !== null) el.textContent = text;
+    return el;
+  }
+  function add(parent, ...children){
+    children.forEach(c => c && parent.appendChild(c));
+    return parent;
+  }
+
+  function saveFieldsToStep(step){
+    if(!step) return;
+    screenEl.querySelectorAll("[data-field]").forEach(el => {
+      const f = el.dataset.field;
+      const v = el.value;
+      switch(f){
+        case "type": step.type = v; break;
+        case "title": step.title = v; break;
+        case "text":
+          step.text = v;
+          if(step.type === "reading"){
+            step.lines = v.split("\n").map(s => s.trim()).filter(Boolean);
+          }
+          if(step.type === "vocab"){
+            step.words = v.split(",").map(s => s.trim()).filter(Boolean);
+          }
+          break;
+        case "transcript": step.transcript = v; break;
+        case "homework": step.homework = v; break;
+        case "options": step.options = v.split(",").map(s => s.trim()).filter(Boolean); break;
+        case "keys": step.keys = v.split(",").map(s => s.trim()).filter(Boolean); break;
+        case "check": step.check = v; break;
+        case "cols": step.cols = v.split(",").map(s => s.trim()).filter(Boolean); break;
+        case "items":
+          step.items = v.split("\n").map(l => l.trim()).filter(Boolean).map(l => {
+            const p = l.split("|");
+            return {s:(p[0]||"").trim(), k:(p[1]||"").trim()};
+          });
+          break;
+        case "cards":
+          step.cards = v.split("\n").map(l => l.trim()).filter(Boolean).map(l => {
+            const p = l.split("|");
+            return {t:(p[0]||"").trim(), c:(p[1]||"").trim()};
+          });
+          if(step.cards.length && (!step.cols || !step.cols.length)){
+            step.cols = [...new Set(step.cards.map(c => c.c))];
+          }
+          break;
+      }
+    });
+  }
+
+  function flushCurrentStep(){
+    if(mode === "prep" && lesson.steps[idx]){
+      saveFieldsToStep(lesson.steps[idx]);
+      saveDraft();
+    }
+  }
+
+  function countMedia(){
+    return lesson.steps.reduce((n, s) => n + (Array.isArray(s.media) ? s.media.length : 0), 0);
+  }
+  function anyMediaHasSrc(){
+    return lesson.steps.some(s => Array.isArray(s.media) && s.media.some(m => m.src));
+  }
+
+  function render(){
+    if(idx < 0) idx = 0;
+    if(idx >= lesson.steps.length) idx = lesson.steps.length - 1;
+    const step = lesson.steps[idx];
+    $("#appTitle").textContent = (lesson.meta && lesson.meta.title) || "Hobby. 3 класс";
+    stepBadge.textContent = "Шаг " + (idx + 1) + " / " + lesson.steps.length;
+    modeBadge.textContent = mode === "lesson" ? "Занятие" : "Подготовка";
+    modeBtn.textContent = mode === "lesson" ? "Подготовка" : "Занятие";
+    backBtn.disabled = idx === 0;
+    nextBtn.disabled = idx >= lesson.steps.length - 1;
+    footerNote.textContent = mode === "lesson" ? "Один шаг — один экран" : "Редактор · сохраняется автоматически";
+    mediaBtn.textContent = "📎 Медиа (" + countMedia() + ")";
+    screenEl.innerHTML = "";
+    if(mode === "lesson") renderLesson(step);
+    else renderPrep(step);
+  }
+
+  function renderLesson(step){
+    const body = h("div","screen-body");
+    screenEl.appendChild(body);
+    const u = getUi(step);
+
+    const addTranscript = (parent) => {
+      if(!step.transcript) return;
+      const tbtn = h("button", "secondary small", u.showTranscript ? "Скрыть текст" : "Показать текст");
+      tbtn.type = "button";
+      tbtn.addEventListener("click", () => { u.showTranscript = !u.showTranscript; renderLesson(step); });
+      parent.appendChild(tbtn);
+      if(u.showTranscript) parent.appendChild(h("div","transcript", step.transcript));
+    };
+
+    if(step.type === "title"){
+      body.appendChild(h("h2","", step.title || "Hobby"));
+      body.appendChild(h("p","pre-line", step.text || ""));
+      const e = h("div","", "🏴‍☠️  🧑‍🤝‍🧑  ⚓  🗺️");
+      e.style.fontSize = "56px";
+      body.appendChild(e);
+      addTranscript(body);
+    }
+    else if(step.type === "warmup" || step.type === "reflection"){
+      body.appendChild(h("h2","", step.title || ""));
+      const lines = String(step.text || "").split("\n").filter(Boolean);
+      const list = h("div","grid");
+      list.style.gridTemplateColumns = "1fr";
+      lines.forEach(q => list.appendChild(h("div","pill", q)));
+      body.appendChild(list);
+      if(step.type === "reflection" && step.homework){
+        body.appendChild(h("h3","", "Домашнее задание"));
+        body.appendChild(h("p","pre-line", step.homework));
+      }
+      addTranscript(body);
+    }
+    else if(step.type === "vocab"){
+      body.appendChild(h("h2","", step.title || "New words"));
+      body.appendChild(h("p","", step.text || ""));
+      const words = (step.words && step.words.length) ? step.words : String(step.text || "").split(",").map(s => s.trim()).filter(Boolean);
+      const icons = {tennis:"🎾", swimming:"🏊", singing:"🎤", football:"⚽", basketball:"🏀", clothes:"👕", volleyball:"🏐"};
+      const grid = h("div","cards");
+      words.forEach(w => {
+        const card = h("div","word-card");
+        card.appendChild(h("div","emoji", icons[w] || "🪙"));
+        card.appendChild(h("div","word", w));
+        grid.appendChild(card);
+      });
+      body.appendChild(grid);
+      addTranscript(body);
+    }
+    else if(step.type === "listen" || step.type === "choice"){
+      body.appendChild(h("h2","", step.title || ""));
+      if(step.text) body.appendChild(h("p","", step.text));
+      if(step.question) body.appendChild(h("p","", step.question));
+      const opts = step.options || [];
+      const grid = h("div","grid");
+      grid.style.gridTemplateColumns = opts.length > 3 ? "1fr 1fr" : "1fr";
+      opts.forEach(o => {
+        const b = h("button","option", o);
+        b.type = "button";
+        if(u.selected.has(o)) b.classList.add("selected");
+        b.addEventListener("click", () => {
+          if(step.type === "choice"){ u.selected.clear(); u.selected.add(o); }
+          else { u.selected.has(o) ? u.selected.delete(o) : u.selected.add(o); }
+          renderLesson(step);
+        });
+        grid.appendChild(b);
+      });
+      body.appendChild(grid);
+      const fb = h("div","feedback", u.feedback || "");
+      if(u.feedback) fb.classList.add(u.feedback.startsWith("Верно") ? "ok" : "bad");
+      const chk = h("button","gold","Проверить");
+      chk.type = "button";
+      chk.addEventListener("click", () => {
+        const keys = (step.keys || []).map(String).sort();
+        const sel = [...u.selected].map(String).sort();
+        if(!keys.length){ u.feedback = "Ключ не задан. Обсудите с педагогом."; }
+        else if(JSON.stringify(keys) === JSON.stringify(sel)){ u.feedback = "Верно!"; }
+        else { u.feedback = "Пока неверно. Попробуйте ещё."; }
+        renderLesson(step);
+      });
+      const row = h("div","row");
+      add(row, chk, addTranscript && (() => { const d = document.createElement("span"); addTranscript(d); return d; })());
+      body.appendChild(row);
+      body.appendChild(fb);
+      if(step.type === "listen" && step.transcript){
+        // transcript button already added
+      }
+    }
+    else if(step.type === "reading"){
+      body.appendChild(h("h2","", step.title || "Чтение"));
+      const lines = (step.lines && step.lines.length) ? step.lines : String(step.text || "").split("\n").filter(Boolean);
+      const list = h("div","grid");
+      list.style.gridTemplateColumns = "1fr";
+      lines.forEach(line => {
+        const item = h("div","line-item");
+        item.appendChild(h("span","text", line));
+        list.appendChild(item);
+      });
+      body.appendChild(list);
+      addTranscript(body);
+    }
+    else if(step.type === "fill"){
+      body.appendChild(h("h2","", step.title || ""));
+      if(step.text) body.appendChild(h("p","", step.text));
+      const wrap = h("div","grid");
+      wrap.style.gridTemplateColumns = "1fr 1fr";
+      (step.items || []).forEach((item, i) => {
+        const row = h("div","fill-item");
+        const parts = String(item.s || "").split("___");
+        row.appendChild(h("span","", parts[0] || ""));
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.value = u.vals[i] || "";
+        inp.setAttribute("aria-label", "Пропуск " + (i + 1));
+        inp.addEventListener("input", () => { u.vals[i] = inp.value; });
+        row.appendChild(inp);
+        row.appendChild(h("span","", parts[1] || ""));
+        wrap.appendChild(row);
+      });
+      body.appendChild(wrap);
+      const fb = h("div","feedback", u.feedback || "");
+      if(u.feedback) fb.classList.add(u.feedback.startsWith("Верно") ? "ok" : "bad");
+      const chk = h("button","gold","Проверить");
+      chk.type = "button";
+      chk.addEventListener("click", () => {
+        let ok = true;
+        (step.items || []).forEach((item, i) => {
+          if(String(u.vals[i] || "").trim().toLowerCase() !== String(item.k || "").trim().toLowerCase()) ok = false;
+        });
+        u.feedback = ok ? "Верно!" : "Есть ошибки. Проверьте like/likes.";
+        renderLesson(step);
+      });
+      body.appendChild(chk);
+      body.appendChild(fb);
+    }
+    else if(step.type === "sort"){
+      body.appendChild(h("h2","", step.title || "Сортировка"));
+      body.appendChild(h("p","", step.text || ""));
+      const cols = (step.cols && step.cols.length) ? step.cols : ["I", "He/Dan"];
+      const wrap = h("div","sort-wrap");
+      cols.forEach(col => {
+        const c = h("div","column");
+        c.appendChild(h("h3","", col));
+        const b = h("button","secondary small","Положить сюда");
+        b.type = "button";
+        b.addEventListener("click", () => {
+          if(u.selCard !== null){
+            u.assigned[u.selCard] = col;
+            u.selCard = null;
+            renderLesson(step);
+          }
+        });
+        c.appendChild(b);
+        (step.cards || []).forEach((card, i) => {
+          if(u.assigned[i] === col){
+            const el = h("div","sort-card", card.t);
+            el.tabIndex = 0;
+            el.addEventListener("click", () => { delete u.assigned[i]; renderLesson(step); });
+            c.appendChild(el);
+          }
+        });
+        wrap.appendChild(c);
+      });
+      body.appendChild(wrap);
+      const bank = h("div","bank");
+      (step.cards || []).forEach((card, i) => {
+        if(u.assigned[i]) return;
+        const el = h("button","sort-card", card.t);
+        el.type = "button";
+        if(u.selCard === i) el.classList.add("selected");
+        el.addEventListener("click", () => { u.selCard = (u.selCard === i ? null : i); renderLesson(step); });
+        bank.appendChild(el);
+      });
+      body.appendChild(bank);
+      const fb = h("div","feedback", u.feedback || "");
+      if(u.feedback) fb.classList.add(u.feedback.startsWith("Верно") ? "ok" : "bad");
+      const chk = h("button","gold","Проверить");
+      chk.type = "button";
+      chk.addEventListener("click", () => {
+        let ok = true;
+        (step.cards || []).forEach((card, i) => {
+          if(u.assigned[i] !== card.c) ok = false;
+        });
+        u.feedback = ok ? "Верно!" : "Пока неверно.";
+        renderLesson(step);
+      });
+      body.appendChild(chk);
+      body.appendChild(fb);
+    }
+    else if(step.type === "dialogue"){
+      body.appendChild(h("h2","", step.title || "Диалог"));
+      body.appendChild(h("p","pre-line", step.text || ""));
+    }
+    else if(step.type === "cluster"){
+      body.appendChild(h("h2","", step.title || "Кластер"));
+      body.appendChild(h("p","", step.text || ""));
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.placeholder = "Например: swimming";
+      inp.style.cssText = "font:inherit;font-size:16px;padding:8px 12px;border:2px solid #9fb5cf;border-radius:10px;min-height:42px;max-width:380px";
+      const list = h("div","row");
+      const addBtn = h("button","green","Добавить");
+      addBtn.type = "button";
+      addBtn.addEventListener("click", () => {
+        const v = inp.value.trim();
+        if(!v) return;
+        list.appendChild(h("span","pill", v));
+        inp.value = "";
+      });
+      body.appendChild(inp);
+      body.appendChild(addBtn);
+      body.appendChild(list);
+    }
+
+    // Step media strip (real players)
+    if(step.media && step.media.length){
+      const strip = h("div","lesson-media");
+      step.media.forEach(m => strip.appendChild(buildMediaPlayer(m)));
+      body.appendChild(strip);
+    }
+  }
+
+  function buildMediaPlayer(m){
+    const wrap = h("div","");
+    wrap.style.cssText = "display:flex;flex-direction:column;gap:4px;background:#fff;border:2px solid #d5e1ef;border-radius:10px;padding:6px";
+    const label = h("div","", (m.type && m.type.indexOf("audio") === 0 ? "🔊" : m.type && m.type.indexOf("video") === 0 ? "🎬" : "🖼️") + " " + (m.name || ""));
+    label.style.cssText = "font-size:12px;font-weight:700;color:#172033";
+    wrap.appendChild(label);
+
+    if(!m.src){
+      const note = h("div","", "Файл не загружен в этой сессии. Загрузите в «Подготовке» или скачайте HTML с медиа.");
+      note.style.cssText = "font-size:11px;color:#8a5a00;font-style:italic";
+      wrap.appendChild(note);
+      return wrap;
+    }
+
+    let media;
+    if((m.type && m.type.indexOf("image") === 0) || m.src.indexOf("data:image") === 0){
+      media = document.createElement("img");
+      media.src = m.src;
+      media.alt = m.alt || m.name || "";
+      media.style.cssText = "max-height:120px;border-radius:6px;align-self:flex-start";
+    } else if((m.type && m.type.indexOf("video") === 0) || m.src.indexOf("data:video") === 0){
+      media = document.createElement("video");
+      media.src = m.src;
+      media.controls = true;
+      media.preload = "none";
+      media.style.cssText = "max-height:160px;border-radius:6px;background:#000;max-width:100%";
+    } else {
+      media = document.createElement("audio");
+      media.src = m.src;
+      media.controls = true;
+      media.preload = "none";
+      media.style.cssText = "width:100%";
+    }
+    wrap.appendChild(media);
+
+    if(media.tagName !== "IMG"){
+      const loopBtn = h("button","secondary small", media.loop ? "🔁 Повтор: вкл" : "🔁 Повтор: выкл");
+      loopBtn.type = "button";
+      loopBtn.addEventListener("click", () => {
+        media.loop = !media.loop;
+        loopBtn.textContent = media.loop ? "🔁 Повтор: вкл" : "🔁 Повтор: выкл";
+      });
+      wrap.appendChild(loopBtn);
+    }
+    return wrap;
+  }
+
+  // ---------- PREP EDITOR ----------
+
+  function renderPrep(step){
+    const activeTab = uiState.get("__tab__") || "text";
+
+    const wrap = h("div","");
+    wrap.style.cssText = "display:flex;flex-direction:column;gap:6px;height:100%;min-height:0";
+
+    const tabs = h("div","tabs");
+    const tabDefs = [["text","Текст"],["tasks","Задания"],["media","Медиа"]];
+    tabDefs.forEach(([k, label]) => {
+      const b = h("button","tab" + (activeTab === k ? " active" : ""), label);
+      b.type = "button";
+      b.addEventListener("click", () => {
+        flushCurrentStep();
+        uiState.set("__tab__", k);
+        render();
+      });
+      tabs.appendChild(b);
+    });
+    wrap.appendChild(tabs);
+
+    const panels = {};
+    tabDefs.forEach(([k]) => {
+      const p = h("div","tab-panel" + (activeTab === k ? "" : " hidden"));
+      panels[k] = p;
+      wrap.appendChild(p);
+    });
+
+    buildTextPanel(panels.text, step);
+    buildTasksPanel(panels.tasks, step);
+    buildMediaPanel(panels.media, step);
+
+    // Total size + download banner
+    if(anyMediaHasSrc()){
+      const warn = h("div","warn-total", "Файлы добавлены в этой сессии. Скачайте HTML с медиа, чтобы сохранить их в файл.");
+      wrap.appendChild(warn);
+    }
+
+    const actions = h("div","row");
+    actions.style.cssText = "flex-shrink:0;padding-top:4px;border-top:1px solid #d8e2f0;margin-top:4px";
+
+    const addAction = (label, cls, fn) => {
+      const b = h("button", cls, label);
+      b.type = "button";
+      b.addEventListener("click", fn);
+      actions.appendChild(b);
+    };
+    addAction("💾 Скачать HTML с медиа", "gold", downloadHTML);
+    addAction("⬇️ JSON", "secondary", exportJSON);
+    addAction("⬆️ JSON", "secondary", importJSON);
+    addAction("➕ Шаг", "secondary", () => {
+      flushCurrentStep();
+      lesson.steps.push({id:"s" + Date.now(), type:"title", title:"Новый шаг", text:"", media:[], check:"teacher"});
+      idx = lesson.steps.length - 1;
+      saveDraft(); render();
+    });
+    addAction("🗑 Удалить шаг", "red", () => {
+      if(lesson.steps.length <= 1) return alert("Нужен хотя бы один шаг.");
+      if(!confirm("Удалить текущий шаг?")) return;
+      lesson.steps.splice(idx, 1);
+      if(idx >= lesson.steps.length) idx = lesson.steps.length - 1;
+      saveDraft(); render();
+    });
+    addAction("↑ Выше", "secondary", () => {
+      if(idx <= 0) return;
+      flushCurrentStep();
+      [lesson.steps[idx-1], lesson.steps[idx]] = [lesson.steps[idx], lesson.steps[idx-1]];
+      idx--; saveDraft(); render();
+    });
+    addAction("↓ Ниже", "secondary", () => {
+      if(idx >= lesson.steps.length - 1) return;
+      flushCurrentStep();
+      [lesson.steps[idx+1], lesson.steps[idx]] = [lesson.steps[idx], lesson.steps[idx+1]];
+      idx++; saveDraft(); render();
+    });
+    wrap.appendChild(actions);
+
+    screenEl.appendChild(wrap);
+  }
+
+  function makeField(label, el, wide){
+    const lab = h("label","field" + (wide ? " wide" : ""), label);
+    lab.appendChild(el);
+    return lab;
+  }
+
+  function buildTextPanel(panel, step){
+    const grid = h("div","field-grid");
+    panel.appendChild(grid);
+
+    const typeSel = document.createElement("select");
+    ["title","warmup","vocab","listen","reading","choice","fill","sort","dialogue","cluster","reflection"].forEach(t => {
+      const o = document.createElement("option");
+      o.value = t; o.textContent = t;
+      typeSel.appendChild(o);
+    });
+    typeSel.value = step.type || "title";
+    typeSel.dataset.field = "type";
+    grid.appendChild(makeField("Тип шага", typeSel));
+
+    const titleInp = document.createElement("input");
+    titleInp.value = step.title || "";
+    titleInp.dataset.field = "title";
+    grid.appendChild(makeField("Заголовок", titleInp));
+
+    const textTa = document.createElement("textarea");
+    textTa.value = step.text || (step.lines ? step.lines.join("\n") : "");
+    textTa.dataset.field = "text";
+    grid.appendChild(makeField("Текст / строки (каждая с новой строки)", textTa, true));
+
+    const transcriptTa = document.createElement("textarea");
+    transcriptTa.value = step.transcript || "";
+    transcriptTa.dataset.field = "transcript";
+    grid.appendChild(makeField("Расшифровка аудио/видео", transcriptTa, true));
+
+    const hwTa = document.createElement("textarea");
+    hwTa.value = step.homework || "";
+    hwTa.dataset.field = "homework";
+    grid.appendChild(makeField("Домашнее задание (для итогов)", hwTa, true));
+  }
+
+  function buildTasksPanel(panel, step){
+    const grid = h("div","field-grid");
+    panel.appendChild(grid);
+
+    const optionsInp = document.createElement("input");
+    optionsInp.value = (step.options || []).join(", ");
+    optionsInp.dataset.field = "options";
+    grid.appendChild(makeField("Опции (через запятую)", optionsInp));
+
+    const keysInp = document.createElement("input");
+    keysInp.value = (step.keys || []).join(", ");
+    keysInp.dataset.field = "keys";
+    grid.appendChild(makeField("Ключи (через запятую)", keysInp));
+
+    const checkSel = document.createElement("select");
+    ["teacher","auto"].forEach(v => {
+      const o = document.createElement("option");
+      o.value = v; o.textContent = v;
+      checkSel.appendChild(o);
+    });
+    checkSel.value = step.check || "teacher";
+    checkSel.dataset.field = "check";
+    grid.appendChild(makeField("Проверка", checkSel));
+
+    const itemsTa = document.createElement("textarea");
+    itemsTa.value = (step.items || []).map(i => (i.s || "") + "|" + (i.k || "")).join("\n");
+    itemsTa.placeholder = "fill: предложение|ключ, по одному на строку";
+    itemsTa.dataset.field = "items";
+    grid.appendChild(makeField("Элементы fill", itemsTa, true));
+
+    const cardsTa = document.createElement("textarea");
+    cardsTa.value = (step.cards || []).map(c => (c.t || "") + "|" + (c.c || "")).join("\n");
+    cardsTa.placeholder = "sort: карточка|колонка, по одной на строку";
+    cardsTa.dataset.field = "cards";
+    grid.appendChild(makeField("Карточки sort", cardsTa, true));
+
+    const colsInp = document.createElement("input");
+    colsInp.value = (step.cols || []).join(", ");
+    colsInp.dataset.field = "cols";
+    grid.appendChild(makeField("Колонки sort (через запятую)", colsInp));
+  }
+
+  function buildMediaPanel(panel, step){
+    const hasMedia = Array.isArray(step.media) && step.media.length > 0;
+    const allHaveSrc = hasMedia && step.media.every(m => m.src);
+
+    let bar;
+    if(!hasMedia){
+      bar = h("div","media-bar", "Файлы не добавлены. Лимит: 25 МБ на файл.");
+    } else if(allHaveSrc){
+      bar = h("div","media-bar ok", "Файлов: " + step.media.length + ". Все загружены. Скачайте HTML с медиа.");
+    } else {
+      bar = h("div","media-bar warn", "Файлов: " + step.media.length + ". Часть файлов не загружена в этой сессии.");
+    }
+    panel.appendChild(bar);
+
+    const fileInp = document.createElement("input");
+    fileInp.type = "file";
+    fileInp.accept = "image/*,audio/*,video/*";
+    fileInp.multiple = true;
+    fileInp.className = "file-inp";
+    fileInp.addEventListener("change", async () => {
+      const files = [...fileInp.files];
+      fileInp.value = "";
+      if(files.length) await handleFiles(step, files);
+    });
+
+    const upBtn = h("button","green","➕ Добавить файлы (картинка, аудио, видео)");
+    upBtn.type = "button";
+    upBtn.addEventListener("click", () => fileInp.click());
+    panel.appendChild(upBtn);
+    panel.appendChild(fileInp);
+
+    if(hasMedia){
+      const list = h("div","media-grid");
+      step.media.forEach((m, mi) => list.appendChild(buildMediaEditorRow(step, m, mi)));
+      panel.appendChild(list);
+    }
+  }
+
+  function buildMediaEditorRow(step, m, mi){
+    const row = h("div","media-item");
+
+    if(m.src && ((m.type && m.type.indexOf("image") === 0) || m.src.indexOf("data:image") === 0)){
+      const img = document.createElement("img");
+      img.src = m.src;
+      img.alt = m.alt || "";
+      row.appendChild(img);
+    } else if(m.src && ((m.type && m.type.indexOf("video") === 0) || m.src.indexOf("data:video") === 0)){
+      const v = document.createElement("video");
+      v.src = m.src;
+      v.style.cssText = "max-height:36px;border-radius:4px;background:#000";
+      row.appendChild(v);
+    } else if(m.src && ((m.type && m.type.indexOf("audio") === 0) || m.src.indexOf("data:audio") === 0)){
+      const a = document.createElement("audio");
+      a.src = m.src;
+      a.controls = true;
+      a.preload = "none";
+      a.style.cssText = "height:32px;max-width:140px";
+      row.appendChild(a);
+    } else {
+      const ph = h("span","", "❔");
+      ph.style.cssText = "font-size:20px;width:32px;text-align:center";
+      row.appendChild(ph);
+    }
+
+    const name = h("span","name", m.name || m.type || "файл");
+    row.appendChild(name);
+
+    const actions = h("div","");
+    actions.style.cssText = "display:flex;gap:4px";
+
+    const rep = h("button","secondary small","Заменить");
+    rep.type = "button";
+    rep.addEventListener("click", () => {
+      const picker = document.createElement("input");
+      picker.type = "file";
+      picker.accept = (m.type && m.type.indexOf("image") === 0) ? "image/*"
+        : (m.type && m.type.indexOf("video") === 0) ? "video/*"
+        : (m.type && m.type.indexOf("audio") === 0) ? "audio/*"
+        : "image/*,audio/*,video/*";
+      picker.addEventListener("change", async () => {
+        const f = picker.files[0];
+        if(!f) return;
+        if(f.size > MAX_FILE){ alert("Файл больше 25 МБ: " + f.name); return; }
+        saveFieldsToStep(step);
+        const src = await readAsDataURL(f);
+        m.name = f.name; m.type = f.type; m.src = src; m.alt = f.name;
+        saveDraft(); render();
+      });
+      picker.click();
+    });
+    actions.appendChild(rep);
+
+    const del = h("button","red small","Удалить");
+    del.type = "button";
+    del.addEventListener("click", () => {
+      saveFieldsToStep(step);
+      step.media.splice(mi, 1);
+      saveDraft(); render();
+    });
+    actions.appendChild(del);
+
+    row.appendChild(actions);
+    return row;
+  }
+
+  async function handleFiles(step, files){
+    saveFieldsToStep(step);
+    step.media = step.media || [];
+    let added = 0;
+    for(const f of files){
+      if(f.size > MAX_FILE){
+        alert("Файл больше 25 МБ: " + f.name);
+        continue;
+      }
+      try {
+        const src = await readAsDataURL(f);
+        step.media.push({
+          id: "m" + Date.now() + Math.random().toString(36).slice(2, 7),
+          name: f.name,
+          type: f.type || "",
+          src: src,
+          alt: f.name
+        });
+        added++;
+      } catch(e){
+        alert("Не удалось прочитать файл: " + f.name);
+      }
+    }
+    saveDraft();
+    render();
+    return added;
+  }
+
+  function readAsDataURL(file){
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = () => reject(new Error("read error"));
+      r.readAsDataURL(file);
+    });
+  }
+
+  // ---------- EXPORT / IMPORT ----------
+
+  function downloadHTML(){
+    flushCurrentStep();
+    const data = JSON.stringify(lesson);
+    const escaped = data.replace(/</g, "\\u003c");
+
+    let html;
+    try {
+      html = TEMPLATE_HTML.replace(
+        /(<script type="application\/json" id="__LESSON_DATA__">)([\s\S]*?)(<\/script>)/,
+        (m, open, _old, close) => open + escaped + close
+      );
+    } catch(e){
+      console.error(e);
+      alert("Не удалось собрать HTML: " + e.message);
+      return;
+    }
+
+    if(html.indexOf(escaped) === -1){
+      alert("Не удалось встроить данные в шаблон. Проверьте, что файл открыт как HTML, а не через другой сервер.");
+      return;
+    }
+
+    const blob = new Blob([html], {type: "text/html;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "hobby-lesson.html";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  function exportJSON(){
+    flushCurrentStep();
+    const data = JSON.stringify(lesson, null, 2);
+    const blob = new Blob([data], {type: "application/json;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "lesson.hobby.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+  }
+
+  function importJSON(){
+    const inp = document.createElement("input");
+    inp.type = "file";
+    inp.accept = "application/json,.json";
+    inp.addEventListener("change", () => {
+      const f = inp.files[0];
+      if(!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const obj = JSON.parse(r.result);
+          if(!validLesson(obj)) throw new Error("Нет шагов");
+          lesson = obj;
+          normalizeMedia(lesson);
+          idx = 0;
+          saveDraft();
+          render();
+        } catch(e){
+          alert("Не удалось загрузить JSON: " + e.message);
+        }
+      };
+      r.readAsText(f, "utf-8");
+    });
+    inp.click();
+  }
+
+  // ---------- MEDIA LIBRARY MODAL ----------
+
+  function openMediaLibrary(){
+    modalContent.innerHTML = "";
+    const title = h("h2","", "Медиа всех этапов");
+    title.style.cssText = "margin:0;color:#fff;font-size:20px";
+    modalContent.appendChild(title);
+
+    let total = 0;
+    lesson.steps.forEach((s, i) => {
+      if(!Array.isArray(s.media) || !s.media.length) return;
+      const section = h("div","");
+      section.style.cssText = "background:#1b2c48;border-radius:10px;padding:10px;margin-bottom:8px";
+      const hh = h("h3","", "Шаг " + (i + 1) + ". " + (s.title || s.type || ""));
+      hh.style.cssText = "margin:0 0 6px;color:#f2b84b;font-size:14px";
+      section.appendChild(hh);
+      s.media.forEach(m => {
+        total++;
+        section.appendChild(buildMediaPlayer(m));
+      });
+      modalContent.appendChild(section);
+    });
+
+    if(total === 0){
+      const p = h("p","", "Ещё нет загруженных файлов. Откройте «Подготовка» и добавьте медиа на нужный шаг.");
+      p.style.cssText = "color:#c9d8ea;margin:8px 0;font-size:14px";
+      modalContent.appendChild(p);
+    }
+
+    modal.classList.remove("hidden");
+    modalClose.focus();
+  }
+
+  // ---------- NAV ----------
+
+  backBtn.addEventListener("click", () => {
+    flushCurrentStep();
+    if(idx > 0){ idx--; saveDraft(); render(); }
+  });
+  nextBtn.addEventListener("click", () => {
+    flushCurrentStep();
+    if(idx < lesson.steps.length - 1){ idx++; saveDraft(); render(); }
+  });
+  modeBtn.addEventListener("click", () => {
+    flushCurrentStep();
+    mode = (mode === "lesson") ? "prep" : "lesson";
+    saveDraft();
+    render();
+  });
+  mediaBtn.addEventListener("click", openMediaLibrary);
+  modalClose.addEventListener("click", () => modal.classList.add("hidden"));
+  modal.addEventListener("click", e => { if(e.target === modal) modal.classList.add("hidden"); });
+  document.addEventListener("keydown", e => {
+    if(e.key === "Escape") modal.classList.add("hidden");
+  });
+
+  // init
+  initLesson();
+  render();
+  saveDraft();
+})();
+</script>
+</body>
+</html>
